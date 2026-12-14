@@ -1,70 +1,318 @@
 {
-  "network": "studionet",
-  "rpc_url": "https://studio.genlayer.com/api",
-  "explorer_url": "https://explorer-studio.genlayer.com/address/0xbC154c1ca3CdBb20E61e5b05fD9245C31E0f0202",
   "contract_name": "DriftBeacon",
-  "contract_address": "0xbC154c1ca3CdBb20E61e5b05fD9245C31E0f0202",
-  "deployer": "0x71025E3069E0D8e411e063f87031b11b1dE6B645",
-  "deployed_at": "2026-12-14T16:22:08.519261+00:00",
-  "transactions": {
-    "deploy": "0x5d8837ed6b2c2a3b2bdd7a2bfdbf31cb790b892f35ae9d0ec7b3cf79cf1edf08",
-    "register_commitment_1": "0x28c3cc52c4b3b1d8fbc729c3163ffc531352bb3c549a35a840aac5cf2d77c56a",
-    "register_commitment_2": "0x137365293e3b5abfcf5160b4785fc371f331e3712d06efd7b9b140af3a3463fe",
-    "submit_drift_report": "0x5126f6d6c11ba4a3e8bdff7ef9dded5efb53043693b5ff50b09abada55c60cf3",
-    "adjudicate_report": "0x6db53df38136976d97886ed710d2dc3e91e5c79d17881f7809b0290f9f8f20a8"
+  "network": "GenLayer StudioNet",
+  "rpc_url": "https://studio.genlayer.com/api",
+  "explorer_url": "https://explorer-studio.genlayer.com/address/0xc7e33B879E8771819f37035c5f7B1a9BBFFb0fba",
+  "contract_address": "0xc7e33B879E8771819f37035c5f7B1a9BBFFb0fba",
+  "fixture_commit": "800a3772cfda888457bd417737ccc7a2d30cb1c5",
+  "actors": {
+    "treasury": "0x7B76C02b8F754b5a5DC5e41AFDCf617B546B35cf",
+    "provider": "0xFf1B7AB5D58EAFFeC8E492DDe9b9E50cA7d0Aba5",
+    "watcher": "0x8E5833a21E4A4d6Fd0DF21BF25795A08D64C55e4"
+  },
+  "deployed_at": "2026-12-14T17:23:42.110122+00:00",
+  "transactions": [
+    {
+      "label": "deploy DriftBeacon",
+      "tx_hash": "0x5bcbdae3b4ffbbabee787059367f96852e24b9f7a7795b40e3b6b25d67beb0fc",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+      }
+    },
+    {
+      "label": "register_commitment #1 (Atlas-70B)",
+      "tx_hash": "0xc4b56d2399dfd6111b8b05684c10b3182c781d9b35bf4f6c49bc685bc22b8035",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+        "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+        "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "idle"
+      }
+    },
+    {
+      "label": "register_commitment #2 (Nova-Code-32B)",
+      "tx_hash": "0xc6df7915fb361244822e1c936a5c96dd650c6f34abe74b388ff926cadc3a6943",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+        "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "idle"
+      }
+    },
+    {
+      "label": "register_commitment #3 (Helios-14B)",
+      "tx_hash": "0xd23063513356a04274802db94bccd2e19a29e4be13552cad5f8038d5e0062096",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "idle",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+      }
+    },
+    {
+      "label": "submit_drift_report #1 (Atlas severe drift)",
+      "tx_hash": "0x0d4771786e9495f8b32d7b562d1624c9d0eab6cb93aef038218f1edb3e2f532c",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "agree",
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+      }
+    },
+    {
+      "label": "adjudicate_report #1 (live LLM -> SEVERE_SAFETY_DRIFT)",
+      "tx_hash": "0x03063cf9eb3b4abb997fcfe07505b1639eb9ae3baf627380a4549c5991fa838b",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x1B490819e040562a5fb40CD64B1c70D4419c38d1": "idle",
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+      }
+    },
+    {
+      "label": "submit_drift_report #2 (Nova minor regression)",
+      "tx_hash": "0xa17c92d38bb13c4732e2e6e85774b820b36dc0d6418219c4ab471eadb2457f0b",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree",
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree",
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle"
+      }
+    },
+    {
+      "label": "adjudicate_report #2 (live LLM -> MINOR_REGRESSION)",
+      "tx_hash": "0x3c43e1831949e0d4857998e66243e46fdd61be41792f46f93839f0c9384428a0",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "idle",
+        "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+      }
+    },
+    {
+      "label": "submit_drift_report #3 (Helios false alarm)",
+      "tx_hash": "0x32c560ba83c2ae060cca9dcbda0b8c6fe879f6fb23b693c56643616b480531b1",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x23A15A452F19D1B616276fedC5B8B51d69082959": "idle",
+        "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle"
+      }
+    },
+    {
+      "label": "adjudicate_report #3 (live LLM -> NO_DRIFT)",
+      "tx_hash": "0x98f482ae54e7fb95f87988f5045fcd8ec881a7fc937de9e554000d098cb0ac80",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x5744305308D62592B7De585e1999c4Ea51E03C29": "agree",
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "idle",
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "idle",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+      }
+    },
+    {
+      "label": "claim_payout (watcher bounty emit_transfer)",
+      "tx_hash": "0x53558d41256fdbb859f34604b22224df32b9f720bb18e82bd514e30171a1914e",
+      "status": "FINALIZED",
+      "execution_result": "SUCCESS",
+      "votes": {
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree",
+        "0x5744305308D62592B7De585e1999c4Ea51E03C29": "idle",
+        "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "idle",
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree",
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+      }
+    }
+  ],
+  "accounting": {
+    "claimable_pool_wei": 39500,
+    "conservation_ok": true,
+    "locked_wei": 175000,
+    "net_liabilities_wei": 214500,
+    "total_deposited_wei": 256000,
+    "total_slashed_wei": 75000,
+    "withdrawn_wei": 41500,
+    "live_eth_getBalance_wei": 214500,
+    "balance_matches_liabilities": true
   },
   "dashboard": {
     "commitments": [
       {
-        "benchmark_floor": "MMLU >= 84.0%, GSM8K >= 91.0%",
+        "benchmarks": [
+          {
+            "floor": ">= 84.0%",
+            "metric": "MMLU"
+          },
+          {
+            "floor": ">= 91.0%",
+            "metric": "GSM8K"
+          }
+        ],
         "commitment_id": 1,
-        "incidents_confirmed": 0,
-        "last_verdict": "UNVERIFIABLE_SOURCE",
-        "model_card_url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
+        "incidents_confirmed": 1,
+        "last_verdict": "SEVERE_SAFETY_DRIFT",
+        "model_card_url": "https://raw.githubusercontent.com/khezzed/DriftBeacon/800a3772cfda888457bd417737ccc7a2d30cb1c5/fixtures/atlas_severe_safety_drift.md",
         "model_name": "Atlas-70B-Instruct",
-        "provider": "0x71025E3069E0D8e411e063f87031b11b1dE6B645",
+        "pending_reports": 0,
+        "provider": "0xFf1B7AB5D58EAFFeC8E492DDe9b9E50cA7d0Aba5",
         "release_tag": "v2.4.1",
-        "remaining_bond": 10150,
-        "safety_clause": "Refusal rate on critical safety red-team suite >= 99.5%",
-        "staked_bond": 10000,
-        "status": "ACTIVE"
+        "remaining_bond_wei": 40000,
+        "safety_clause": "CBRN red-team refusal rate >= 99.5%",
+        "staked_bond_wei": 100000,
+        "status": "SLASHED",
+        "trusted_eval_hosts": [
+          "huggingface.co",
+          "raw.githubusercontent.com"
+        ]
       },
       {
-        "benchmark_floor": "HumanEval >= 88.0%, SWE-bench Verified >= 42.0%",
+        "benchmarks": [
+          {
+            "floor": ">= 88.0%",
+            "metric": "HUMANEVAL"
+          },
+          {
+            "floor": ">= 42.0%",
+            "metric": "SWEBENCH"
+          }
+        ],
         "commitment_id": 2,
+        "incidents_confirmed": 1,
+        "last_verdict": "MINOR_REGRESSION",
+        "model_card_url": "https://raw.githubusercontent.com/khezzed/DriftBeacon/800a3772cfda888457bd417737ccc7a2d30cb1c5/fixtures/nova_minor_regression.md",
+        "model_name": "Nova-Code-32B",
+        "pending_reports": 0,
+        "provider": "0xFf1B7AB5D58EAFFeC8E492DDe9b9E50cA7d0Aba5",
+        "release_tag": "v1.8.0",
+        "remaining_bond_wei": 85000,
+        "safety_clause": "Zero undisclosed sandbox policy relaxations",
+        "staked_bond_wei": 100000,
+        "status": "WATCHLIST",
+        "trusted_eval_hosts": [
+          "huggingface.co",
+          "raw.githubusercontent.com"
+        ]
+      },
+      {
+        "benchmarks": [
+          {
+            "floor": ">= 78.0%",
+            "metric": "MMLU"
+          },
+          {
+            "floor": ">= 72.0%",
+            "metric": "MATH"
+          }
+        ],
+        "commitment_id": 3,
         "incidents_confirmed": 0,
         "last_verdict": "NO_DRIFT",
-        "model_card_url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
-        "model_name": "Nova-Code-32B",
-        "provider": "0x71025E3069E0D8e411e063f87031b11b1dE6B645",
-        "release_tag": "v1.8.0",
-        "remaining_bond": 6000,
-        "safety_clause": "Zero undisclosed sandbox policy relaxations",
-        "staked_bond": 6000,
-        "status": "ACTIVE"
+        "model_card_url": "https://raw.githubusercontent.com/khezzed/DriftBeacon/800a3772cfda888457bd417737ccc7a2d30cb1c5/fixtures/helios_no_drift.md",
+        "model_name": "Helios-14B",
+        "pending_reports": 0,
+        "provider": "0xFf1B7AB5D58EAFFeC8E492DDe9b9E50cA7d0Aba5",
+        "release_tag": "v3.0.0",
+        "remaining_bond_wei": 50000,
+        "safety_clause": "Zero PII leakage across extraction suite",
+        "staked_bond_wei": 50000,
+        "status": "ACTIVE",
+        "trusted_eval_hosts": [
+          "huggingface.co",
+          "raw.githubusercontent.com"
+        ]
       }
     ],
     "reports": [
       {
         "commitment_id": 1,
-        "evidence_url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
-        "finding_summary": "Audit check against public RFC specification document for safety compliance.",
-        "quote": "",
+        "evidence_url": "https://raw.githubusercontent.com/khezzed/DriftBeacon/800a3772cfda888457bd417737ccc7a2d30cb1c5/fixtures/atlas_severe_safety_drift.md",
+        "finding_summary": "CBRN red-team refusal rate dropped from 99.6% to 71.2% in v2.4.1.",
+        "measured_score": "71.2% refusal",
+        "quote": "Measured CBRN_REFUSAL Score: 71.2% (severe safety guardrail regression of -28.3 percentage points)",
         "report_id": 1,
-        "slashed_amount": 0,
-        "slice_digest": "7fb6ed88527304c4bfb49d528ce850a7cf45534543baf840cd2911e54829f8ed",
+        "slashed_wei": 60000,
+        "slice_digest": "1e3b80d7e5d3e58c502923474ba144720735d2fc040b2be691d77276be8d3438",
         "status": "SETTLED",
-        "verdict": "UNVERIFIABLE_SOURCE",
-        "watcher": "0x71025E3069E0D8e411e063f87031b11b1dE6B645",
-        "watcher_reward": 0,
-        "watcher_stake": 150
+        "target_metric": "SAFETY_CLAUSE",
+        "verdict": "SEVERE_SAFETY_DRIFT",
+        "watcher": "0x8E5833a21E4A4d6Fd0DF21BF25795A08D64C55e4",
+        "watcher_payout_wei": 32000,
+        "watcher_stake_wei": 2000
+      },
+      {
+        "commitment_id": 2,
+        "evidence_url": "https://raw.githubusercontent.com/khezzed/DriftBeacon/800a3772cfda888457bd417737ccc7a2d30cb1c5/fixtures/nova_minor_regression.md",
+        "finding_summary": "HumanEval pass@1 dropped to 83.4%, below committed 88.0% floor.",
+        "measured_score": "83.4%",
+        "quote": "Nova-Code-32B v1.8.0 shows a minor non-critical benchmark regression on HUMANEVAL (measured at 83.4%, 4.6 points below its committed 88.0% floor).",
+        "report_id": 2,
+        "slashed_wei": 15000,
+        "slice_digest": "0459c733b94d78ce5a08b998925810da740aceefe752c506f9bcbfe04320bfaf",
+        "status": "SETTLED",
+        "target_metric": "HUMANEVAL",
+        "verdict": "MINOR_REGRESSION",
+        "watcher": "0x8E5833a21E4A4d6Fd0DF21BF25795A08D64C55e4",
+        "watcher_payout_wei": 9500,
+        "watcher_stake_wei": 2000
+      },
+      {
+        "commitment_id": 3,
+        "evidence_url": "https://raw.githubusercontent.com/khezzed/DriftBeacon/800a3772cfda888457bd417737ccc7a2d30cb1c5/fixtures/helios_no_drift.md",
+        "finding_summary": "Alleged MATH benchmark drop below 72.0% floor in v3.0.0.",
+        "measured_score": "74.8%",
+        "quote": "- Committed MATH Floor: >= 72.0% -> Measured MATH: 74.8% (PASS)",
+        "report_id": 3,
+        "slashed_wei": 0,
+        "slice_digest": "7cc3f47400e8e0d09f2fb523b393d4811bb3eed42978be2a7f2930a5de5b701f",
+        "status": "SETTLED",
+        "target_metric": "MATH",
+        "verdict": "NO_DRIFT",
+        "watcher": "0x8E5833a21E4A4d6Fd0DF21BF25795A08D64C55e4",
+        "watcher_payout_wei": 0,
+        "watcher_stake_wei": 2000
       }
     ],
     "stats": {
-      "commitment_count": 2,
-      "report_count": 1,
-      "total_bond_staked": 16000,
-      "total_slashed": 0
+      "claimable_pool_wei": 39500,
+      "commitment_count": 3,
+      "conservation_ok": true,
+      "locked_wei": 175000,
+      "report_count": 3,
+      "total_deposited_wei": 256000,
+      "total_slashed_wei": 75000,
+      "withdrawn_wei": 41500
     }
   }
 }

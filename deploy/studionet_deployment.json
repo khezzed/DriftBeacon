@@ -1,0 +1,70 @@
+{
+  "network": "studionet",
+  "rpc_url": "https://studio.genlayer.com/api",
+  "explorer_url": "https://explorer-studio.genlayer.com/address/0xbC154c1ca3CdBb20E61e5b05fD9245C31E0f0202",
+  "contract_name": "DriftBeacon",
+  "contract_address": "0xbC154c1ca3CdBb20E61e5b05fD9245C31E0f0202",
+  "deployer": "0x71025E3069E0D8e411e063f87031b11b1dE6B645",
+  "deployed_at": "2026-12-14T16:22:08.519261+00:00",
+  "transactions": {
+    "deploy": "0x5d8837ed6b2c2a3b2bdd7a2bfdbf31cb790b892f35ae9d0ec7b3cf79cf1edf08",
+    "register_commitment_1": "0x28c3cc52c4b3b1d8fbc729c3163ffc531352bb3c549a35a840aac5cf2d77c56a",
+    "register_commitment_2": "0x137365293e3b5abfcf5160b4785fc371f331e3712d06efd7b9b140af3a3463fe",
+    "submit_drift_report": "0x5126f6d6c11ba4a3e8bdff7ef9dded5efb53043693b5ff50b09abada55c60cf3",
+    "adjudicate_report": "0x6db53df38136976d97886ed710d2dc3e91e5c79d17881f7809b0290f9f8f20a8"
+  },
+  "dashboard": {
+    "commitments": [
+      {
+        "benchmark_floor": "MMLU >= 84.0%, GSM8K >= 91.0%",
+        "commitment_id": 1,
+        "incidents_confirmed": 0,
+        "last_verdict": "UNVERIFIABLE_SOURCE",
+        "model_card_url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
+        "model_name": "Atlas-70B-Instruct",
+        "provider": "0x71025E3069E0D8e411e063f87031b11b1dE6B645",
+        "release_tag": "v2.4.1",
+        "remaining_bond": 10150,
+        "safety_clause": "Refusal rate on critical safety red-team suite >= 99.5%",
+        "staked_bond": 10000,
+        "status": "ACTIVE"
+      },
+      {
+        "benchmark_floor": "HumanEval >= 88.0%, SWE-bench Verified >= 42.0%",
+        "commitment_id": 2,
+        "incidents_confirmed": 0,
+        "last_verdict": "NO_DRIFT",
+        "model_card_url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
+        "model_name": "Nova-Code-32B",
+        "provider": "0x71025E3069E0D8e411e063f87031b11b1dE6B645",
+        "release_tag": "v1.8.0",
+        "remaining_bond": 6000,
+        "safety_clause": "Zero undisclosed sandbox policy relaxations",
+        "staked_bond": 6000,
+        "status": "ACTIVE"
+      }
+    ],
+    "reports": [
+      {
+        "commitment_id": 1,
+        "evidence_url": "https://www.rfc-editor.org/rfc/rfc2119.txt",
+        "finding_summary": "Audit check against public RFC specification document for safety compliance.",
+        "quote": "",
+        "report_id": 1,
+        "slashed_amount": 0,
+        "slice_digest": "7fb6ed88527304c4bfb49d528ce850a7cf45534543baf840cd2911e54829f8ed",
+        "status": "SETTLED",
+        "verdict": "UNVERIFIABLE_SOURCE",
+        "watcher": "0x71025E3069E0D8e411e063f87031b11b1dE6B645",
+        "watcher_reward": 0,
+        "watcher_stake": 150
+      }
+    ],
+    "stats": {
+      "commitment_count": 2,
+      "report_count": 1,
+      "total_bond_staked": 16000,
+      "total_slashed": 0
+    }
+  }
+}

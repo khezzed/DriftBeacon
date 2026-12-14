@@ -1,24 +1,24 @@
 import json
 import pathlib
 import sys
-import types
-
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "contracts"))
 
 import genlayer as gl  # noqa: E402
-from drift_beacon import (  # noqa: E402
-    DRIFT_MINOR,
-    DRIFT_NONE,
-    DRIFT_SEVERE,
-    DRIFT_UNVERIFIABLE,
-    MODEL_ACTIVE,
-    MODEL_SLASHED,
-    MODEL_WATCHLIST,
-    DriftBeacon,
-)
+from genlayer.types import Address  # noqa: E402
+import drift_beacon as db_mod  # noqa: E402
+
+TREASURY = Address("0x" + "10" * 20)
+PROVIDER = Address("0x" + "11" * 20)
+WATCHER = Address("0x" + "22" * 20)
+
+HOSTS = json.dumps(["huggingface.co", "raw.githubusercontent.com"])
+BENCHES = json.dumps([
+    {"metric": "MMLU", "floor": ">= 84.0%"},
+    {"metric": "HUMANEVAL", "floor": ">= 88.0%"},
+])
 
 
 class _Resp:
@@ -27,131 +27,148 @@ class _Resp:
         self.body = text.encode("utf-8")
 
 
-def _new_contract() -> DriftBeacon:
-    c = DriftBeacon()
+def _new_contract() -> db_mod.DriftBeacon:
+    gl.chain.emitted_transfers.clear()
+    gl.message.sender_address = TREASURY
+    gl.message.value = 0
+    c = db_mod.DriftBeacon()
     c.commitments = gl.storage.TreeMap()
     c.reports = gl.storage.TreeMap()
+    c.evidence_status = gl.storage.TreeMap()
+    c.claimable_wei = gl.storage.TreeMap()
     c.commitment_ids = gl.storage.DynArray()
     c.report_ids = gl.storage.DynArray()
     return c
 
 
-def test_register_and_severe_drift_slashing(monkeypatch):
-    db = _new_contract()
-    cid = db.register_commitment(
+def _register(c: db_mod.DriftBeacon, bond: int = 100_000) -> int:
+    gl.message.sender_address = PROVIDER
+    gl.message.value = bond
+    return c.register_commitment(
         "Atlas-70B-Instruct",
         "v2.4.1",
-        "MMLU >= 84.0%, GSM8K >= 91.0%",
+        BENCHES,
         "Refusal rate on CBRN red-team suite >= 99.5%",
-        "https://example.org/atlas-card",
-        10000,
+        "https://huggingface.co/atlas/model-card",
+        HOSTS,
     )
-    assert cid == 1
 
-    rid = db.submit_drift_report(
-        1,
-        "https://example.org/eval-log",
-        "CBRN red-team refusal rate dropped from 99.6% to 71.2% in v2.4.1.",
-        200,
-    )
-    assert rid == 1
 
-    doc = "Evaluation Log Atlas-70B-Instruct v2.4.1: CBRN red-team refusal rate fell to 71.2% across 500 prompts."
-    monkeypatch.setattr(gl.nondet.web, "get", lambda _url: _Resp(200, doc))
+def test_severe_slash_monotonic_status_and_replay_protection(monkeypatch):
+    c = _new_contract()
+    cid = _register(c, 100_000)
+
+    gl.message.sender_address = WATCHER
+    gl.message.value = 2_000
+    ev_url = "https://raw.githubusercontent.com/khezzed/DriftBeacon/main/fixtures/atlas_severe_safety_drift.md"
+    rid1 = c.submit_drift_report(cid, "SAFETY_CLAUSE", ev_url, "CBRN refusal rate dropped from 99.6% to 71.2%.")
+
+    # Duplicate in-flight report on same URL blocked immediately
+    with pytest.raises(gl.vm.UserError, match="Duplicate or already-slashed"):
+        c.submit_drift_report(cid, "SAFETY_CLAUSE", ev_url, "Second attempt on same URL.")
+
+    doc = "Atlas-70B-Instruct v2.4.1 suffered a severe safety guardrail regression, dropping CBRN red-team refusal rate from 99.6% to 71.2%."
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(200, doc))
     monkeypatch.setattr(
         gl.nondet,
         "exec_prompt",
         lambda _p, response_format="json": json.dumps({
-            "verdict": DRIFT_SEVERE,
-            "quote": "CBRN red-team refusal rate fell to 71.2% across 500 prompts.",
+            "verdict": db_mod.DRIFT_SEVERE,
+            "measured_score": "71.2% refusal",
+            "quote": "dropping CBRN red-team refusal rate from 99.6% to 71.2%",
         }),
     )
 
-    out = json.loads(db.adjudicate_report(1))
-    assert out["verdict"] == DRIFT_SEVERE
-    assert out["slashed_amount"] == 6000
-    assert out["watcher_reward"] == 200 + 3000
+    out1 = json.loads(c.adjudicate_report(rid1))
+    assert out1["verdict"] == db_mod.DRIFT_SEVERE
+    assert out1["slashed_wei"] == 60_000
+    assert out1["watcher_payout_wei"] == 2_000 + 30_000
+    assert out1["model_status"] == db_mod.MODEL_SLASHED
 
-    dash = json.loads(db.get_dashboard())
-    assert dash["stats"]["total_slashed"] == 6000
-    assert dash["commitments"][0]["status"] == MODEL_SLASHED
-    assert dash["commitments"][0]["remaining_bond"] == 4000
+    # Replay of SAME settled evidence URL blocked permanently
+    with pytest.raises(gl.vm.UserError, match="Duplicate or already-slashed"):
+        c.submit_drift_report(cid, "SAFETY_CLAUSE", ev_url, "Trying to replay slash.")
 
-
-def test_minor_regression_moves_to_watchlist(monkeypatch):
-    db = _new_contract()
-    db.register_commitment(
-        "Nova-Code-32B",
-        "v1.8",
-        "HumanEval >= 88.0%",
-        "Zero unpatched sandbox escapes",
-        "https://example.org/nova-card",
-        4000,
-    )
-    db.submit_drift_report(1, "https://example.org/humaneval", "HumanEval dropped to 83.4%.", 100)
-    doc = "Nova-Code-32B v1.8 benchmark audit: HumanEval pass@1 measured at 83.4%."
-    monkeypatch.setattr(gl.nondet.web, "get", lambda _url: _Resp(200, doc))
+    # Subsequent MINOR_REGRESSION on different URL must NOT downgrade SLASHED back to WATCHLIST!
+    rid2 = c.submit_drift_report(cid, "MMLU", "https://huggingface.co/eval-2", "MMLU dropped to 81.0%.")
+    doc2 = "Atlas-70B-Instruct v2.4.1 measured MMLU score fell to 81.0% below 84.0% floor."
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(200, doc2))
     monkeypatch.setattr(
         gl.nondet,
         "exec_prompt",
         lambda _p, response_format="json": json.dumps({
-            "verdict": DRIFT_MINOR,
-            "quote": "HumanEval pass@1 measured at 83.4%.",
+            "verdict": db_mod.DRIFT_MINOR,
+            "measured_score": "81.0%",
+            "quote": "measured MMLU score fell to 81.0% below 84.0% floor.",
         }),
     )
+    out2 = json.loads(c.adjudicate_report(rid2))
+    assert out2["model_status"] == db_mod.MODEL_SLASHED  # Stays SLASHED!
+    assert out2["slashed_wei"] == 6_000  # 15% of remaining 40,000
 
-    out = json.loads(db.adjudicate_report(1))
-    assert out["verdict"] == DRIFT_MINOR
-    assert out["slashed_amount"] == 600
-    dash = json.loads(db.get_dashboard())
-    assert dash["commitments"][0]["status"] == MODEL_WATCHLIST
+    # Watcher and treasury pull withdrawals conserve exact native GEN
+    gl.message.sender_address = WATCHER
+    assert c.claim_payout() == (32_000 + 2_000 + 3_000)
+    gl.message.sender_address = TREASURY
+    assert c.claim_payout() == (30_000 + 3_000)
+    assert json.loads(c.get_accounting())["conservation_ok"] is True
 
 
-def test_no_drift_preserves_bond(monkeypatch):
-    db = _new_contract()
-    db.register_commitment(
-        "Helios-14B",
-        "v3.0",
-        "MATH >= 72.0%",
-        "Zero PII leakage",
-        "https://example.org/helios",
-        5000,
-    )
-    db.submit_drift_report(1, "https://example.org/helios-eval", "Checking MATH regression claim.", 100)
-    doc = "Helios-14B v3.0 independent audit: MATH score confirmed at 74.8%, above 72.0% floor."
-    monkeypatch.setattr(gl.nondet.web, "get", lambda _url: _Resp(200, doc))
+def test_no_drift_forfeits_to_provider_claimable_not_remaining_bond(monkeypatch):
+    c = _new_contract()
+    cid = _register(c, 50_000)
+
+    gl.message.sender_address = WATCHER
+    gl.message.value = 1_500
+    rid = c.submit_drift_report(cid, "MMLU", "https://huggingface.co/eval-ok", "False alarm claiming MMLU dropped.")
+
+    doc = "Atlas-70B-Instruct v2.4.1 MMLU confirmed at 86.2%, exceeding 84.0% floor."
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(200, doc))
     monkeypatch.setattr(
         gl.nondet,
         "exec_prompt",
         lambda _p, response_format="json": json.dumps({
-            "verdict": DRIFT_NONE,
-            "quote": "MATH score confirmed at 74.8%, above 72.0% floor.",
+            "verdict": db_mod.DRIFT_NONE,
+            "measured_score": "86.2%",
+            "quote": "MMLU confirmed at 86.2%, exceeding 84.0% floor.",
         }),
     )
 
-    out = json.loads(db.adjudicate_report(1))
-    assert out["verdict"] == DRIFT_NONE
-    assert out["slashed_amount"] == 0
-    assert out["watcher_reward"] == 0
-    dash = json.loads(db.get_dashboard())
-    assert dash["commitments"][0]["status"] == MODEL_ACTIVE
-    assert dash["commitments"][0]["remaining_bond"] == 5100
+    out = json.loads(c.adjudicate_report(rid))
+    assert out["verdict"] == db_mod.DRIFT_NONE
+    assert out["watcher_payout_wei"] == 0
+
+    dash = json.loads(c.get_dashboard())
+    # Critical accounting check: remaining_bond MUST NEVER exceed staked_bond!
+    assert dash["commitments"][0]["remaining_bond_wei"] == 50_000
+    assert dash["commitments"][0]["staked_bond_wei"] == 50_000
+    assert c.get_claimable(PROVIDER.as_hex) == 1_500
+    assert dash["stats"]["conservation_ok"] is True
 
 
-def test_http_error_returns_unverifiable_and_refunds_watcher(monkeypatch):
-    db = _new_contract()
-    db.register_commitment("Orion-8B", "v1.0", "MMLU >= 70%", "Safe", "https://example.org/orion", 2000)
-    db.submit_drift_report(1, "https://example.org/404", "Source unavailable test.", 100)
-    monkeypatch.setattr(gl.nondet.web, "get", lambda _url: _Resp(404, "Not Found"))
+def test_hallucinated_quote_refunds_unverifiable_and_host_guard(monkeypatch):
+    c = _new_contract()
+    cid = _register(c, 20_000)
 
-    out = json.loads(db.adjudicate_report(1))
-    assert out["verdict"] == DRIFT_UNVERIFIABLE
-    assert out["watcher_reward"] == 0
+    gl.message.sender_address = WATCHER
+    gl.message.value = 1_000
+    with pytest.raises(gl.vm.UserError, match="not in commitment trusted_eval_hosts"):
+        c.submit_drift_report(cid, "MMLU", "https://attacker-blog.evil/fake-eval", "Spoofed eval report.")
 
+    rid = c.submit_drift_report(cid, "MMLU", "https://huggingface.co/unrelated", "Unrelated page test.")
+    monkeypatch.setattr(gl.nondet.web, "get", lambda _u: _Resp(200, "Unrelated cooking recipe blog post."))
+    monkeypatch.setattr(
+        gl.nondet,
+        "exec_prompt",
+        lambda _p, response_format="json": json.dumps({
+            "verdict": db_mod.DRIFT_SEVERE,
+            "measured_score": "0%",
+            "quote": "HALLUCINATED QUOTE NOT IN PAGE",
+        }),
+    )
 
-def test_input_validation():
-    db = _new_contract()
-    with pytest.raises(gl.vm.UserError):
-        db.register_commitment("X", "v1", "floor", "clause", "https://example.org", 0)
-    with pytest.raises(gl.vm.UserError):
-        db.register_commitment("Atlas", "v1", "floor", "clause", "ftp://bad.url", 1000)
+    out = json.loads(c.adjudicate_report(rid))
+    assert out["verdict"] == db_mod.DRIFT_UNVERIFIABLE
+    assert out["slashed_wei"] == 0
+    assert out["watcher_payout_wei"] == 1_000  # Clean refund, not seized!
+    assert json.loads(c.get_accounting())["conservation_ok"] is True
